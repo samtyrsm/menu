@@ -22,16 +22,73 @@
     const sections = Array.from(document.querySelectorAll('[data-section]'));
     if (!search || !sections.length) return;
     const navLinks = Array.from(document.querySelectorAll('a[data-nav]'));
-    const fullCountLabel = count?.textContent || '';
+    const languageButtons = Array.from(document.querySelectorAll('button[data-language]'));
+    const languageKey = 'samtyr.menu.language';
+    const languages = {
+      ru: {
+        locale: 'ru', unit: 'сом', title: 'Меню ресторана — Samtyr Hotel',
+        search: 'Поиск блюд и ингредиентов', clear: 'Очистить поиск', close: 'Закрыть',
+        categories: 'Разделы меню', navigation: 'Навигация', choose: 'Выбор языка',
+        previousSections: 'Предыдущие разделы', nextSections: 'Следующие разделы',
+        previous: 'Предыдущие позиции', next: 'Следующие позиции',
+        contact: 'Связаться с рестораном в WhatsApp', found: n => 'Найдено: ' + n,
+      },
+      en: {
+        locale: 'en', unit: 'KGS', title: 'Restaurant Menu — Samtyr Hotel',
+        search: 'Search dishes and ingredients', clear: 'Clear search', close: 'Close',
+        categories: 'Menu sections', navigation: 'Navigation', choose: 'Choose a language',
+        previousSections: 'Previous sections', nextSections: 'Next sections',
+        previous: 'Previous items', next: 'Next items',
+        contact: 'Contact the restaurant on WhatsApp', found: n => n + (n === 1 ? ' result' : ' results'),
+      },
+      zh: {
+        locale: 'zh-Hans', unit: '索姆', title: '餐厅菜单 — Samtyr Hotel',
+        search: '搜索菜品和食材', clear: '清除搜索', close: '关闭',
+        categories: '菜单分类', navigation: '导航', choose: '选择语言',
+        previousSections: '上一组分类', nextSections: '下一组分类',
+        previous: '上一组菜品', next: '下一组菜品',
+        contact: '通过 WhatsApp 联系餐厅', found: n => '共找到 ' + n + ' 项',
+      },
+    };
+    const supported = value => Object.prototype.hasOwnProperty.call(languages, value);
+    function initialLanguage() {
+      try {
+        const stored = localStorage.getItem(languageKey);
+        if (supported(stored)) return stored;
+      } catch { /* Local previews and private browsing can disable storage. */ }
+      const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+      return preferred.map(tag => String(tag).toLowerCase().split(/[-_]/)[0]).find(supported) || 'ru';
+    }
+    let language = initialLanguage();
+    let numberFormat;
     const dishes = sections.map(section => {
       const category = ['.cat-ru', '.cat-en', '.cat-zh']
         .map(selector => getText(section, selector)).join(' ');
       return Array.from(section.querySelectorAll('[data-dish]'), article => {
         const labels = ['.ru-name', '.en-name', '.zh-name', '.ru-desc', '.en-desc', '.zh-desc']
           .map(selector => getText(article, selector));
-        return { article, terms: normalize([category, ...labels].join(' ')) };
+        const priceNode = article.querySelector('.price');
+        const priceText = priceNode?.textContent.match(/\d[\d\s,.]*/)?.[0] || '';
+        const rawPrice = article.dataset.price || priceNode?.dataset.price || priceText.replace(/\D/g, '');
+        return { article, amount: rawPrice === '' ? null : Number(rawPrice), terms: normalize([category, ...labels].join(' ')) };
       });
     });
+    const menuItems = dishes.flat();
+    const dishById = new Map(menuItems.map(item => [item.article.dataset.id, item]));
+    function getName(article) {
+      return getText(article, '.' + language + '-name') || getText(article, '.ru-name');
+    }
+    function renderPrice(element, amount) {
+      if (!element || !Number.isFinite(amount)) return;
+      const value = document.createTextNode(numberFormat.format(amount) + '\u00a0');
+      const unit = document.createElement('span');
+      unit.className = 'unit';
+      unit.textContent = languages[language].unit;
+      element.replaceChildren(value, unit);
+    }
+    function label(element, value) {
+      if (element) element.setAttribute('aria-label', value);
+    }
 
     let visibleSections = sections;
     let activeId;
@@ -187,7 +244,7 @@
       }
       if (clear) clear.hidden = !search.value;
       if (empty) empty.hidden = total !== 0;
-      if (count) count.textContent = query ? 'Найдено / Found / 找到 ' + total : fullCountLabel;
+      if (count) count.textContent = query ? languages[language].found(total) : '';
       if (query !== lastQuery) {
         if (lastQuery !== undefined) {
           for (const { track } of carousels) {
@@ -231,6 +288,74 @@
       handleHash();
     });
 
+    function localizeDetail(article) {
+      if (!article || !dialog || !detailImage) return;
+      detailImage.alt = getName(article);
+      dialog.setAttribute('aria-labelledby', 'detail-' + language);
+      const hasDescription = Boolean(getText(article, '.' + language + '-desc'));
+      if (hasDescription) dialog.setAttribute('aria-describedby', 'detail-' + language + '-desc');
+      else dialog.removeAttribute('aria-describedby');
+      renderPrice(byId('detail-price'), dishById.get(article.dataset.id)?.amount);
+    }
+
+    function applyLanguage(selected, save) {
+      if (!supported(selected)) return;
+      language = selected;
+      const words = languages[selected];
+      const root = document.documentElement;
+      root.lang = words.locale;
+      root.dataset.menuLang = selected;
+      root.dir = 'ltr';
+      document.title = words.title;
+      numberFormat = new Intl.NumberFormat(words.locale);
+      if (save) {
+        try { localStorage.setItem(languageKey, selected); }
+        catch { /* The current page still remembers the choice. */ }
+      }
+      for (const button of languageButtons) button.setAttribute('aria-pressed', String(button.dataset.language === selected));
+      label(languageButtons[0]?.closest('[role="group"],[data-language-group]'), words.choose);
+      search.placeholder = words.search;
+      label(search, words.search);
+      label(clear, words.clear);
+      label(byId('detail-close'), words.close);
+      label(byId('nav-back'), words.previousSections);
+      label(byId('nav-next'), words.nextSections);
+      label(document.querySelector('.mast-nav'), words.navigation);
+      label(document.querySelector('.category-ribbon'), words.categories);
+      for (const anchor of document.querySelectorAll('a[href^="https://wa.me/"]')) label(anchor, words.contact);
+      for (const section of sections) {
+        const categoryName = getText(section, '.cat-' + selected);
+        label(section.querySelector('[data-back]'), words.previous + ' · ' + categoryName);
+        label(section.querySelector('[data-next]'), words.next + ' · ' + categoryName);
+      }
+      for (const { article, amount } of menuItems) {
+        const name = getName(article);
+        const photo = article.querySelector('[data-open] img');
+        if (photo) photo.alt = name;
+        renderPrice(article.querySelector('.price'), amount);
+        const amountLabel = getText(article, '.price');
+        label(article.querySelector('[data-open]'), [name, amountLabel].filter(Boolean).join(', '));
+      }
+      for (const link of document.querySelectorAll('a[data-featured]')) {
+        const item = dishById.get(link.dataset.featured || hashId(link.hash).replace(/^dish-/, ''));
+        if (!item) continue;
+        renderPrice(link.querySelector('[data-feature-price],.feature-caption .price,.feature-caption b'), item.amount);
+        label(link, [getName(item.article),getText(item.article, '.price')].filter(Boolean).join(', '));
+      }
+      const attr = 'data-aria-' + selected;
+      for (const element of document.querySelectorAll('[' + attr + ']:not([data-language])')) {
+        label(element, element.getAttribute(attr));
+      }
+      localizeDetail(opener?.closest('[data-dish]'));
+      filter();
+      const active = navLinks.find(link => link.getAttribute('aria-current') === 'location');
+      if (active) revealItem(navTrack, active, 'instant');
+    }
+    for (const button of languageButtons) button.addEventListener('click', () => applyLanguage(button.dataset.language, true));
+    window.addEventListener('storage', event => {
+      if (event.key === languageKey && supported(event.newValue)) applyLanguage(event.newValue, false);
+    });
+
     if (dialog && detailImage) {
       const closeButton = byId('detail-close');
       function copyField(id, text) {
@@ -259,7 +384,7 @@
         if (featured) {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           const id = (featured.dataset.featured || hashId(featured.hash)).replace(/^dish-/, '');
-          const item = dishes.flat().find(({ article }) => article.dataset.id === id || article.id === 'dish-' + id)?.article;
+          const item = dishById.get(id)?.article;
           button = item?.querySelector('button[data-open]');
           if (!button) return;
           event.preventDefault();
@@ -279,7 +404,6 @@
         const source = article.dataset.full || preview?.currentSrc || preview?.src;
         if (!source) return;
         opener = button;
-        detailImage.alt = [nameRu, nameEn, nameZh].filter(Boolean).join(' / ');
         detailImage.src = source;
         copyField('detail-ru', nameRu);
         copyField('detail-en', nameEn);
@@ -287,7 +411,7 @@
         copyField('detail-ru-desc', getText(article, '.ru-desc'));
         copyField('detail-en-desc', getText(article, '.en-desc'));
         copyField('detail-zh-desc', getText(article, '.zh-desc'));
-        copyField('detail-price', getText(article, '.price'));
+        localizeDetail(article);
         if (typeof dialog.showModal === 'function') dialog.showModal();
         else dialog.setAttribute('open', '');
         document.body.classList.add('has-dish-dialog');
@@ -308,7 +432,7 @@
       });
     }
     document.documentElement.classList.add('menu-ready');
-    filter();
+    applyLanguage(language, false);
     handleHash();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMenu, { once: true });

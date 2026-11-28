@@ -114,7 +114,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 @media(max-width:355px){:root{--gutter:12px}.hero h1{font-size:36px}.action{font-size:11px;padding-inline:7px}.feature-line{display:none}.feature-caption strong{font-size:15px}.pair-title{font-size:29px}.section-heading{font-size:26px}.cat-en{font-size:11.5px}.arrows{gap:2px}}
 @keyframes enter-menu{from{transform:translateY(12px);opacity:.55}to{transform:translateY(0);opacity:1}}
-@keyframes hero-focus{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(5%) rotate(1deg)}}
+@keyframes hero-focus{from{transform:translateY(0) rotate(-.5deg)}to{transform:translateY(1.2%) rotate(.5deg)}}
 @keyframes hero-type{from{transform:translateY(0);opacity:1}to{transform:translateY(17px);opacity:.65}}
 @keyframes page-distance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes dish-details{from{transform:translateY(10px) scale(.99);opacity:.55}to{transform:translateY(0) scale(1);opacity:1}}
@@ -160,3 +160,77 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 
 .hero h1 .cover-zh{display:inline-block;margin-inline-start:.35em;font-weight:400;letter-spacing:.05em}
+
+/* The active locale uses the full title, label and detail area. */
+html[data-menu-lang="ru"] :is([data-copy="en"],[data-copy="zh"]),
+html[data-menu-lang="en"] :is([data-copy="ru"],[data-copy="zh"]),
+html[data-menu-lang="zh"] :is([data-copy="ru"],[data-copy="en"]){display:none!important}
+
+.language-switch{display:inline-flex;align-items:center;flex:none;gap:2px;padding:2px;border:1px solid #8d785a;border-radius:5px;background:#211d18}
+.language-switch button{display:grid;place-items:center;min-width:37px;min-height:38px;border:0;border-radius:2px;padding:4px 8px;background:transparent;color:#eddfcb;font:600 13px/1.1 "Segoe UI",var(--han);white-space:nowrap}
+.language-switch button:hover{background:#43382a}
+.language-switch button:focus-visible{outline-offset:-3px;outline-color:#fff3d9}
+.language-switch button[aria-pressed="true"],
+html[data-menu-lang="ru"] .language-switch [data-language="ru"],
+html[data-menu-lang="en"] .language-switch [data-language="en"],
+html[data-menu-lang="zh"] .language-switch [data-language="zh"]{background:#e4c59a;color:#241c13}
+
+html[data-menu-lang] .hero h1>[data-copy]{margin:0}
+html[data-menu-lang] .hero h1>[data-copy]>span+span{margin-top:.07em;margin-left:.13em}
+html[data-menu-lang="zh"] .hero h1{font:500 clamp(54px,6.3vw,92px)/1.04 "Songti SC","Noto Serif CJK SC","SimSun",serif;letter-spacing:.045em}
+html[data-menu-lang] .hero-shot img{width:90%;height:100%;top:-.4%;left:-.6%}
+html[data-menu-lang] .feature-caption{max-width:49%;right:.3%;bottom:7%}
+html[data-menu-lang] .feature-caption .feature-name{margin:0;font:400 clamp(20px,1.8vw,30px)/1.13 var(--serif);color:var(--ink)}
+html[data-menu-lang="zh"] .feature-caption [data-copy="zh"]{font-family:var(--han);font-size:clamp(18px,1.7vw,26px)}
+html[data-menu-lang] .section-heading [data-copy],
+html[data-menu-lang] .pair-title [data-copy]{margin:0;font:inherit;letter-spacing:inherit;color:inherit}
+html[data-menu-lang="zh"] :is(.pair-title,.section-heading){font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;font-style:normal;letter-spacing:.005em;line-height:1.2}
+html[data-menu-lang] .nav-track a:has([data-copy]){display:flex;align-items:center;gap:0;min-height:43px}
+html[data-menu-lang] .nav-track a span[data-copy]{font:600 14px/1.25 "Segoe UI",var(--han);color:inherit}
+html[data-menu-lang] .name-pair{display:block;min-width:0}
+html[data-menu-lang] .name-pair :is(.ru-name,.en-name,.zh-name){
+ display:block;margin:0;padding:0;border:0;font:400 clamp(18px,1.55vw,26px)/1.16 var(--serif);letter-spacing:-.018em;color:var(--ink);overflow-wrap:anywhere
+}
+html[data-menu-lang="zh"] .name-pair .zh-name{font:500 clamp(17px,1.4vw,23px)/1.4 var(--han);letter-spacing:0}
+html[data-menu-lang] .modal-heading,html[data-menu-lang] .modal-desc{display:block}
+html[data-menu-lang] .modal-heading :is(strong,em,span)[data-copy]{font:400 clamp(23px,2.5vw,33px)/1.16 var(--serif);color:var(--ink)}
+html[data-menu-lang="zh"] .modal-heading #detail-zh{font:500 clamp(20px,2.1vw,28px)/1.3 var(--han)}
+html[data-menu-lang] .modal-desc p{font-size:16px;line-height:1.55}
+html[data-menu-lang] .price{white-space:nowrap}
+@media(min-width:701px){
+ html[data-menu-lang] #dish-07 .dish-btn{grid-template-columns:minmax(0,1.46fr) minmax(0,.75fr)}
+}
+@media(min-width:701px) and (max-width:1050px){
+ html[data-menu-lang] .hero-shot img{object-position:center 4%}
+ html[data-menu-lang] .feature-caption{bottom:1%;right:0;max-width:none;gap:8px}
+ html[data-menu-lang] .feature-caption .feature-line{display:none}
+}
+@media(max-width:700px){
+ .mast-inner,.mast-nav{gap:10px}
+ html[data-menu-lang] .hero-inner{grid-template-columns:minmax(0,.80fr) minmax(0,1.20fr)}
+ html[data-menu-lang] .hero-copy{min-width:0}
+ html[data-menu-lang="ru"] .hero h1{font-size:clamp(29px,8.45vw,56px)}
+ html[data-menu-lang] .hero-shot img{width:109%;max-width:none;left:auto;right:0;top:-1%;height:79%}
+ html[data-menu-lang] .feature-caption{bottom:4%;right:3%;max-width:100%;gap:5px}
+ html[data-menu-lang] .feature-caption .feature-name{font-size:16px}
+ html[data-menu-lang="zh"] .hero h1{font-size:clamp(36px,8vw,52px)}
+ html[data-menu-lang="en"] .hero h1{font-size:clamp(32px,6.8vw,48px)}
+ html[data-menu-lang] .name-pair :is(.ru-name,.en-name){font-size:19px}
+ html[data-menu-lang] .name-pair .zh-name{font-size:17px}
+ html[data-menu-lang] #dish-07 .dish-photo{aspect-ratio:1.48}
+ html[data-menu-lang] .section-head{align-items:center}
+}
+@media(max-width:480px){
+ .mast-inner,.mast-nav{gap:7px}
+ .mast-nav .wa{display:grid;place-items:center;width:35px;min-height:44px;gap:0;font-size:0}
+ .mast-nav .wa .icon{width:21px;height:21px}
+ .mast-nav .wa .contact-label{display:none}
+ .language-switch button{min-width:34px;min-height:39px;padding:4px 5px}
+}
+@media(max-width:355px){
+ .mast-inner,.mast-nav{gap:4px}.brand{gap:6px}.brand img{width:29px}.wordmark b{font-size:15px}
+ html[data-menu-lang] .hero h1{font-size:29px}
+ html[data-menu-lang="en"] .hero h1{font-size:29px}
+ html[data-menu-lang="zh"] .hero h1{font-size:34px}
+ html[data-menu-lang] .feature-caption{right:2%;bottom:4%}
+}
