@@ -153,6 +153,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
  .feature-caption:has(.feature-zh){bottom:4%}
  .modal-heading{column-gap:9px}.modal-heading strong,.modal-heading em{overflow-wrap:anywhere}
 }
+
+@media(max-width:700px){
+ html[data-menu-lang] .hero-shot img{animation:none!important;transform:none}
+}
 @media(max-width:355px){
  .section-head{align-items:flex-start;gap:6px}.arrows{flex-shrink:0}
  .feature-caption:has(.feature-zh){bottom:1%;right:2%}
